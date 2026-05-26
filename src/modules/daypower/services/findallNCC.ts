@@ -1,5 +1,6 @@
 import { PrismaService } from '../../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
+import { Subject } from 'rxjs';
 
 interface CombinedPowerOriginal {
   id: number;
@@ -56,151 +57,185 @@ interface GroupedCompanyItems {
   items: ItemResult[];
 }
 
+// In-Memory Promise Memoization & Cache for high-performance scale
+interface CacheEntry {
+  promise: Promise<GroupedCompanyItems[]>;
+  timestamp: number;
+}
+
+const cache = new Map<string, CacheEntry>();
+const CACHE_TTL = 3000; // 3 seconds cache TTL to coalesce interval queries
+
+// Reactive Push-on-Demand event stream
+export const nccUpdate$ = new Subject<void>();
+
+export function invalidateNCC() {
+  cache.clear();
+  nccUpdate$.next();
+}
+
 export async function findallNCC(
   prisma: PrismaService,
   powerDate: string,
   regionId?: number,
 ): Promise<GroupedCompanyItems[]> {
-  const where: Prisma.DayPowerWhereInput = {
-    powerDate: new Date(powerDate),
-  };
+  const cacheKey = `${powerDate}_${regionId ?? 'all'}`;
+  const now = Date.now();
+  const cached = cache.get(cacheKey);
 
-  if (regionId !== undefined && regionId !== null) {
-    where.power = {
-      is: {
-        regionId: Number(regionId),
-      },
-    };
+  if (cached && now - cached.timestamp < CACHE_TTL) {
+    return cached.promise;
   }
 
-  const data = await prisma.dayPower.findMany({
-    where,
-    select: {
-      id: true,
-      powerId: true,
-      powerNo: true,
-      powerDate: true,
-      decAcknowUserId: true,
-      decAcknow: true,
-      disAcknowUserId: true,
-      disAcknow: true,
-      decAcknowUser: {
-        select: {
-          id: true,
-          email: true,
-          firstname: true,
-          lastname: true,
-        },
-      },
-      disAcknowUser: {
-        select: {
-          id: true,
-          email: true,
-          firstname: true,
-          lastname: true,
-        },
-      },
-      power: {
-        select: {
-          id: true,
-          name: true,
-          installCapacity: true,
-          company: {
-            select: { id: true, name: true },
-          },
-          regionId: true,
-        },
-      },
-      powerOriginal: true,
-      powerCurrent: true,
-    },
-  });
-
-  const transformed: ItemResult[] = data.map((item) => {
-    const combinedHourlyCurrent = Array<number>(24).fill(0);
-    const currentTurbines = item.powerCurrent?.currentTurbines as
-      | Array<{ hourly: number[] }>
-      | undefined;
-
-    if (currentTurbines) {
-      currentTurbines.forEach((turbine) => {
-        const hourlyData = turbine.hourly ?? [];
-        for (let i = 0; i < 24; i++) {
-          combinedHourlyCurrent[i] += Number(hourlyData[i] || 0);
-        }
-      });
-
-      // ✅ Format to 2 decimals afterward
-      for (let i = 0; i < 24; i++) {
-        combinedHourlyCurrent[i] = Number(combinedHourlyCurrent[i].toFixed(2));
-      }
-    }
-
-    const combinedHourlyOriginal = Array<number>(24).fill(0);
-
-    const originalTurbines = item.powerOriginal?.originalTurbines as
-      | Array<{ hourly: number[] }>
-      | undefined;
-
-    if (originalTurbines) {
-      originalTurbines.forEach((turbine) => {
-        const hourlyData = turbine.hourly ?? [];
-        for (let i = 0; i < 24; i++) {
-          combinedHourlyOriginal[i] += Number(hourlyData[i] || 0);
-        }
-      });
-
-      // ✅ Format to 2 decimals afterward
-      for (let i = 0; i < 24; i++) {
-        combinedHourlyOriginal[i] = Number(
-          combinedHourlyOriginal[i].toFixed(2),
-        );
-      }
-    }
-
-    return {
-      ...item,
-      powerOriginal: item.powerOriginal
-        ? {
-            id: item.powerOriginal.id,
-            dayPowerId: item.powerOriginal.dayPowerId,
-            totalPower: item.powerOriginal.totalPower,
-            totalUnit: item.powerOriginal.totalUnit,
-            remark: item.powerOriginal.remark,
-            combinedHourlyOriginal,
-          }
-        : null,
-      powerCurrent: item.powerCurrent
-        ? {
-            id: item.powerCurrent.id,
-            dayPowerId: item.powerCurrent.dayPowerId,
-            totalPower: item.powerCurrent.totalPower,
-            totalUnit: item.powerCurrent.totalUnit,
-            remark: item.powerCurrent.remark,
-            combinedHourlyCurrent,
-          }
-        : null,
+  const promise = (async () => {
+    const where: Prisma.DayPowerWhereInput = {
+      powerDate: new Date(powerDate),
     };
-  });
 
-  // ✅ ใช้ accumulator ที่มี type ชัดเจน
-  const groupedByCompany: GroupedCompanyItems[] = Object.values(
-    transformed.reduce<Record<number, GroupedCompanyItems>>((acc, item) => {
-      const companyId = item.power.company.id;
-      const companyName = item.power.company.name;
+    if (regionId !== undefined && regionId !== null) {
+      where.power = {
+        is: {
+          regionId: Number(regionId),
+        },
+      };
+    }
 
-      if (!acc[companyId]) {
-        acc[companyId] = {
-          companyId,
-          companyName,
-          items: [],
-        };
+    const data = await prisma.dayPower.findMany({
+      where,
+      select: {
+        id: true,
+        powerId: true,
+        powerNo: true,
+        powerDate: true,
+        decAcknowUserId: true,
+        decAcknow: true,
+        disAcknowUserId: true,
+        disAcknow: true,
+        decAcknowUser: {
+          select: {
+            id: true,
+            email: true,
+            firstname: true,
+            lastname: true,
+          },
+        },
+        disAcknowUser: {
+          select: {
+            id: true,
+            email: true,
+            firstname: true,
+            lastname: true,
+          },
+        },
+        power: {
+          select: {
+            id: true,
+            name: true,
+            installCapacity: true,
+            company: {
+              select: { id: true, name: true },
+            },
+            regionId: true,
+          },
+        },
+        powerOriginal: true,
+        powerCurrent: true,
+      },
+    });
+
+    const transformed: ItemResult[] = data.map((item) => {
+      const combinedHourlyCurrent = Array<number>(24).fill(0);
+      const currentTurbines = item.powerCurrent?.currentTurbines as
+        | Array<{ hourly: number[] }>
+        | undefined;
+
+      if (currentTurbines) {
+        currentTurbines.forEach((turbine) => {
+          const hourlyData = turbine.hourly ?? [];
+          for (let i = 0; i < 24; i++) {
+            combinedHourlyCurrent[i] += Number(hourlyData[i] || 0);
+          }
+        });
+
+        // ✅ Format to 2 decimals afterward
+        for (let i = 0; i < 24; i++) {
+          combinedHourlyCurrent[i] = Number(combinedHourlyCurrent[i].toFixed(2));
+        }
       }
 
-      acc[companyId].items.push(item);
-      return acc;
-    }, {}),
-  );
+      const combinedHourlyOriginal = Array<number>(24).fill(0);
 
-  return groupedByCompany;
+      const originalTurbines = item.powerOriginal?.originalTurbines as
+        | Array<{ hourly: number[] }>
+        | undefined;
+
+      if (originalTurbines) {
+        originalTurbines.forEach((turbine) => {
+          const hourlyData = turbine.hourly ?? [];
+          for (let i = 0; i < 24; i++) {
+            combinedHourlyOriginal[i] += Number(hourlyData[i] || 0);
+          }
+        });
+
+        // ✅ Format to 2 decimals afterward
+        for (let i = 0; i < 24; i++) {
+          combinedHourlyOriginal[i] = Number(
+            combinedHourlyOriginal[i].toFixed(2),
+          );
+        }
+      }
+
+      return {
+        ...item,
+        powerOriginal: item.powerOriginal
+          ? {
+              id: item.powerOriginal.id,
+              dayPowerId: item.powerOriginal.dayPowerId,
+              totalPower: item.powerOriginal.totalPower,
+              totalUnit: item.powerOriginal.totalUnit,
+              remark: item.powerOriginal.remark,
+              combinedHourlyOriginal,
+            }
+          : null,
+        powerCurrent: item.powerCurrent
+          ? {
+              id: item.powerCurrent.id,
+              dayPowerId: item.powerCurrent.dayPowerId,
+              totalPower: item.powerCurrent.totalPower,
+              totalUnit: item.powerCurrent.totalUnit,
+              remark: item.powerCurrent.remark,
+              combinedHourlyCurrent,
+            }
+          : null,
+      };
+    });
+
+    // ✅ ใช้ accumulator ที่มี type ชัดเจน
+    const groupedByCompany: GroupedCompanyItems[] = Object.values(
+      transformed.reduce<Record<number, GroupedCompanyItems>>((acc, item) => {
+        const companyId = item.power.company.id;
+        const companyName = item.power.company.name;
+
+        if (!acc[companyId]) {
+          acc[companyId] = {
+            companyId,
+            companyName,
+            items: [],
+          };
+        }
+
+        acc[companyId].items.push(item);
+        return acc;
+      }, {}),
+    );
+
+    return groupedByCompany;
+  })();
+
+  cache.set(cacheKey, {
+    promise,
+    timestamp: now,
+  });
+
+  return promise;
 }

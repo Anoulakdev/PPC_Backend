@@ -19,7 +19,7 @@ import { totalPowerAll } from './services/totalPowerAll';
 import { totalPowerDashboard } from './services/totalPowerDashboard';
 import { totalChart } from './services/totalChart';
 import { totalCharts } from './services/totalCharts';
-import { findallNCC } from './services/findallNCC';
+import { findallNCC, invalidateNCC } from './services/findallNCC';
 import { totalChartDate } from './services/totalChartDate';
 import { GroupedCompanyItemsDTO } from './dto/daypower.dto';
 
@@ -27,8 +27,10 @@ import { GroupedCompanyItemsDTO } from './dto/daypower.dto';
 export class DaypowerService {
   constructor(private prisma: PrismaService) {}
 
-  create(user: AuthUser, createDaypowerDto: CreateDaypowerDto) {
-    return createDayPower(this.prisma, user, createDaypowerDto);
+  async create(user: AuthUser, createDaypowerDto: CreateDaypowerDto) {
+    const result = await createDayPower(this.prisma, user, createDaypowerDto);
+    invalidateNCC();
+    return result;
   }
 
   findAll(user: AuthUser, powerId: number, startDate: string, endDate: string) {
@@ -105,19 +107,25 @@ export class DaypowerService {
     return findOneDayRevise(this.prisma, id);
   }
 
-  updateAcknowleged(id: number, user: AuthUser) {
-    return updateAcknowleged(this.prisma, id, user);
+  async updateAcknowleged(id: number, user: AuthUser) {
+    const result = await updateAcknowleged(this.prisma, id, user);
+    invalidateNCC();
+    return result;
   }
 
-  updateRevise(
+  async updateRevise(
     id: number,
     user: AuthUser,
     updateDaypowerDto: UpdateDaypowerDto,
   ) {
-    return updateRevise(this.prisma, id, user, updateDaypowerDto);
+    const result = await updateRevise(this.prisma, id, user, updateDaypowerDto);
+    invalidateNCC();
+    return result;
   }
 
   async remove(id: number) {
-    return removeDayPower(this.prisma, id);
+    const result = await removeDayPower(this.prisma, id);
+    invalidateNCC();
+    return result;
   }
 }

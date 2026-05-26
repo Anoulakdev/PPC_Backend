@@ -50,6 +50,9 @@ model User {
   YearReviseUser         YearRevise[]       @relation("YearReviseUser")
   EventReportCreatedById EventReport[]      @relation("EventReportCreatedById")
   MaintenanceCreatedById MaintenancePlan[]  @relation("MaintenanceCreatedById")
+
+  @@index([companyId])
+  @@index([roleId])
 }
 
 model Company {
@@ -146,6 +149,8 @@ model Power {
   yearPowers       YearPower[]
   eventReports     EventReport[]
   maintenancePlans MaintenancePlan[]
+
+  @@index([companyId])
 }
 
 model UserPower {
@@ -155,6 +160,7 @@ model UserPower {
   power   Power @relation(fields: [powerId], references: [id])
 
   @@id([userId, powerId]) // composite primary key
+  @@index([powerId])
 }
 
 model Role {
@@ -190,6 +196,7 @@ model DayPower {
   updatedAt       DateTime     @updatedAt @db.Timestamptz(0)
 
   @@index([powerId, powerDate])
+  @@index([createdByUserId])
 }
 
 model DayStart {
@@ -279,6 +286,8 @@ model DayRevise {
   reviseDetail DayReviseDetail? @relation("ReviseDetail")
   createdAt    DateTime         @default(now()) @db.Timestamptz(0)
   updatedAt    DateTime         @updatedAt @db.Timestamptz(0)
+
+  @@index([dayPowerId])
 }
 
 model DayReviseDetail {
@@ -392,6 +401,8 @@ model DayReportHistory {
   powerHistory         ReportHistory? @relation("powerHistory")
   createdAt            DateTime       @default(now()) @db.Timestamptz(0)
   updatedAt            DateTime       @updatedAt @db.Timestamptz(0)
+
+  @@index([dayReportId])
 }
 
 model ReportHistory {
@@ -432,6 +443,7 @@ model WeekPower {
   updatedAt       DateTime      @updatedAt @db.Timestamptz(0)
 
   @@index([powerId, sYear, sWeek])
+  @@index([createdByUserId])
 }
 
 model WeekStart {
@@ -476,6 +488,8 @@ model WeekRevise {
   reviseDetail WeekReviseDetail? @relation("ReviseDetail")
   createdAt    DateTime          @default(now()) @db.Timestamptz(0)
   updatedAt    DateTime          @updatedAt @db.Timestamptz(0)
+
+  @@index([weekPowerId])
 }
 
 model WeekReviseDetail {
@@ -516,6 +530,7 @@ model MonthPower {
   updatedAt       DateTime       @updatedAt @db.Timestamptz(0)
 
   @@index([powerId, sYear, sMonth])
+  @@index([createdByUserId])
 }
 
 model MonthStart {
@@ -560,6 +575,8 @@ model MonthRevise {
   reviseDetail MonthReviseDetail? @relation("ReviseDetail")
   createdAt    DateTime           @default(now()) @db.Timestamptz(0)
   updatedAt    DateTime           @updatedAt @db.Timestamptz(0)
+
+  @@index([monthPowerId])
 }
 
 model MonthReviseDetail {
@@ -598,6 +615,7 @@ model YearPower {
   updatedAt       DateTime      @updatedAt @db.Timestamptz(0)
 
   @@index([powerId, sYear])
+  @@index([createdByUserId])
 }
 
 model YearStart {
@@ -630,6 +648,8 @@ model YearRevise {
   reviseDetail YearReviseDetail? @relation("ReviseDetail")
   createdAt    DateTime          @default(now()) @db.Timestamptz(0)
   updatedAt    DateTime          @updatedAt @db.Timestamptz(0)
+
+  @@index([yearPowerId])
 }
 
 model YearReviseDetail {

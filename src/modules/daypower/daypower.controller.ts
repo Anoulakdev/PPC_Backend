@@ -20,7 +20,8 @@ import { UserRequest } from '../../interfaces/user-request.interface';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
 // import { GroupedCompanyItemsDTO } from './dto/daypower.dto';
-import { Observable, interval, switchMap, map, startWith } from 'rxjs';
+import { Observable, interval, merge, switchMap, map, startWith } from 'rxjs';
+import { nccUpdate$ } from './services/findallNCC';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('daypowers')
@@ -78,13 +79,14 @@ export class DaypowerController {
     @Query('regionId') regionId?: string,
   ): Observable<MessageEvent> {
     const region = regionId ? Number(regionId) : undefined;
-    // ส่งข้อมูลทุก 5 วินาที (หรือเปลี่ยนได้ตามต้องการ)
-    return interval(5000).pipe(
+    const heartbeat$ = interval(30000);
+    
+    return merge(heartbeat$, nccUpdate$).pipe(
       startWith(0),
       switchMap(() => this.daypowerService.findallNCC(powerDate, region)),
       map((data) => ({
         data,
-        retry: 3000, // ถ้าหลุด reconnect ภายใน 3 วิ
+        retry: 3000, // Reconnect within 3 seconds if disconnected
       })),
     );
   }
