@@ -34,18 +34,22 @@ export async function totalCharts(
     },
   });
 
-  // map ให้เป็น number ทันที
-  const rawData = weekpowers.map((d) => ({
-    week: d.sWeek,
-    original:
-      d.powerOriginal?.totalPower instanceof Decimal
-        ? d.powerOriginal.totalPower.toNumber()
-        : (d.powerOriginal?.totalPower ?? 0),
-    current:
-      d.powerCurrent?.totalPower instanceof Decimal
-        ? d.powerCurrent.totalPower.toNumber()
-        : (d.powerCurrent?.totalPower ?? 0),
-  }));
+  // map ให้เป็น number และ pad 0 ทันที
+  const rawData = weekpowers.map((d) => {
+    const weekNum = parseInt(d.sWeek, 10);
+    const paddedWeek = isNaN(weekNum) ? d.sWeek : weekNum.toString().padStart(2, '0');
+    return {
+      week: paddedWeek,
+      original:
+        d.powerOriginal?.totalPower instanceof Decimal
+          ? d.powerOriginal.totalPower.toNumber()
+          : (d.powerOriginal?.totalPower ?? 0),
+      current:
+        d.powerCurrent?.totalPower instanceof Decimal
+          ? d.powerCurrent.totalPower.toNumber()
+          : (d.powerCurrent?.totalPower ?? 0),
+    };
+  });
 
   // group by date
   const grouped = Object.values(
@@ -61,7 +65,7 @@ export async function totalCharts(
       },
       {} as Record<string, { week: string; original: number; current: number }>,
     ),
-  );
+  ).sort((a, b) => a.week.localeCompare(b.week));
 
   return grouped;
 }
