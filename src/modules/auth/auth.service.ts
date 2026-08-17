@@ -84,7 +84,7 @@ export class AuthService {
       // powers: user.powers.map((p) => p.power.id),
     };
 
-    const expiresIn = user.roleId === 8 ? '30h' : '1h'; // dynamic
+    const expiresIn = user.roleId === 8 ? '30h' : '2h'; // dynamic
 
     return {
       token: this.jwtService.sign(payload, { expiresIn }),
