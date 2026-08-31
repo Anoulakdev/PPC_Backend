@@ -37,7 +37,9 @@ export async function totalCharts(
   // map ให้เป็น number และ pad 0 ทันที
   const rawData = weekpowers.map((d) => {
     const weekNum = parseInt(d.sWeek, 10);
-    const paddedWeek = isNaN(weekNum) ? d.sWeek : weekNum.toString().padStart(2, '0');
+    const paddedWeek = isNaN(weekNum)
+      ? d.sWeek
+      : weekNum.toString().padStart(2, '0');
     return {
       week: paddedWeek,
       original:

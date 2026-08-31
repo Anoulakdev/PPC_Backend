@@ -80,7 +80,7 @@ export class DaypowerController {
   ): Observable<MessageEvent> {
     const region = regionId ? Number(regionId) : undefined;
     const heartbeat$ = interval(30000);
-    
+
     return merge(heartbeat$, nccUpdate$).pipe(
       startWith(0),
       switchMap(() => this.daypowerService.findallNCC(powerDate, region)),

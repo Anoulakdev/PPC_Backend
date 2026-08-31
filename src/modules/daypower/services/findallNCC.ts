@@ -159,7 +159,9 @@ export async function findallNCC(
 
         // ✅ Format to 2 decimals afterward
         for (let i = 0; i < 24; i++) {
-          combinedHourlyCurrent[i] = Number(combinedHourlyCurrent[i].toFixed(2));
+          combinedHourlyCurrent[i] = Number(
+            combinedHourlyCurrent[i].toFixed(2),
+          );
         }
       }
 
