@@ -91,6 +91,16 @@ export class DaypowerController {
     );
   }
 
+  @Get('/nccdata')
+  @Roles(8)
+  getNCCData(
+    @Query('powerDate') powerDate: string,
+    @Query('regionId') regionId?: string,
+  ) {
+    const region = regionId ? Number(regionId) : undefined;
+    return this.daypowerService.findallNCC(powerDate, region);
+  }
+
   @Get('/checkpowerdate')
   checkPowerDate(
     @Req() req: UserRequest,

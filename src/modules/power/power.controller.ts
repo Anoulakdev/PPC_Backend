@@ -59,6 +59,11 @@ export class PowerController {
     return this.powerService.findOne(+id);
   }
 
+  @Put('updatehourlist')
+  updateHourList() {
+    return this.powerService.updateHourList();
+  }
+
   @Put(':id')
   @Roles(2)
   @UseInterceptors(FileInterceptor('powerimg', multerConfig('power')))

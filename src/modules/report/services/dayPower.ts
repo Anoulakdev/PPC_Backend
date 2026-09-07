@@ -58,6 +58,7 @@ export async function dayPower(
           id: true,
           name: true,
           fuelId: true,
+          hourListId: true,
           company: {
             select: {
               id: true,

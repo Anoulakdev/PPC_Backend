@@ -22,6 +22,7 @@ import { DayreportModule } from './modules/dayreport/dayreport.module';
 import { EventModule } from './modules/event/event.module';
 import { MaintenanceModule } from './modules/maintenance/maintenance.module';
 import { YearpowerModule } from './modules/yearpower/yearpower.module';
+import { HourlistModule } from './modules/hourlist/hourlist.module';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { YearpowerModule } from './modules/yearpower/yearpower.module';
     YearpowerModule,
     VoltageModule,
     FueltypeModule,
+    HourlistModule,
     ContractModule,
     BranchModule,
     RegionModule,

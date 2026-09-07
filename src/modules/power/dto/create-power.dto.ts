@@ -106,4 +106,8 @@ export class CreatePowerDto {
   @IsString()
   @IsOptional()
   powerimg?: string;
+
+  @IsInt()
+  @IsOptional()
+  hourListId?: number;
 }

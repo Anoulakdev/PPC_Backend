@@ -57,6 +57,9 @@ export async function updatePower(
         ? Number(updatePowerDto.regionId)
         : null,
       ownerId: updatePowerDto.ownerId ? Number(updatePowerDto.ownerId) : null,
+      hourListId: updatePowerDto.hourListId
+        ? Number(updatePowerDto.hourListId)
+        : 1,
       latitude:
         updatePowerDto.latitude !== undefined &&
         updatePowerDto.latitude !== null

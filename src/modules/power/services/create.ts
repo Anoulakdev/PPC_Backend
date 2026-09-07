@@ -28,6 +28,9 @@ export async function createPower(
           ? Number(createPowerDto.regionId)
           : null,
         ownerId: createPowerDto.ownerId ? Number(createPowerDto.ownerId) : null,
+        hourListId: createPowerDto.hourListId
+          ? Number(createPowerDto.hourListId)
+          : 1,
         latitude:
           createPowerDto.latitude !== undefined &&
           createPowerDto.latitude !== null

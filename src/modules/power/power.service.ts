@@ -9,6 +9,7 @@ import { updatePower } from './services/update';
 import { updateBossAcknow } from './services/updateBossAcknow';
 import { removePower } from './services/remove';
 import { selectPower } from './services/selectPower';
+import { updateHourList } from './services/hourList';
 
 @Injectable()
 export class PowerService {
@@ -28,6 +29,10 @@ export class PowerService {
 
   findOne(id: number) {
     return findOnePower(this.prisma, id);
+  }
+
+  updateHourList() {
+    return updateHourList(this.prisma);
   }
 
   update(id: number, updatePowerDto: UpdatePowerDto) {

@@ -15,6 +15,7 @@ export async function findAllPower(prisma: PrismaService, companyId?: number) {
       branch: true,
       region: true,
       owner: true,
+      hourList: true,
     },
     orderBy: {
       id: 'desc',

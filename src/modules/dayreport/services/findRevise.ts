@@ -14,6 +14,7 @@ export async function findRevise(prisma: PrismaService, id: number) {
               id: true,
               name: true,
               fuelId: true,
+              hourListId: true,
             },
           },
         },

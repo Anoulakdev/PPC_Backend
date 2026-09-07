@@ -106,6 +106,13 @@ model Region {
   powers Power[]
 }
 
+model HourList {
+  id     Int     @id @default(autoincrement())
+  name   String  @db.VarChar(255)
+  code   String? @db.VarChar(50)
+  powers Power[]
+}
+
 model Power {
   id               Int               @id @default(autoincrement())
   companyId        Int
@@ -129,6 +136,8 @@ model Power {
   region           Region?           @relation(fields: [regionId], references: [id])
   ownerId          Int?
   owner            Owner?            @relation(fields: [ownerId], references: [id])
+  hourListId       Int?
+  hourList         HourList?         @relation(fields: [hourListId], references: [id])
   latitude         Float?            @db.DoublePrecision
   longitude        Float?            @db.DoublePrecision
   installCapacity  Decimal?          @db.Decimal

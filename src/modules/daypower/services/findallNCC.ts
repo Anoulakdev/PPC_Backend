@@ -46,6 +46,8 @@ interface ItemResult {
     name: string;
     installCapacity: Prisma.Decimal | null;
     company: { id: number; name: string };
+    regionId?: number | null;
+    hourListId?: number | null;
   };
   powerOriginal: CombinedPowerOriginal | null;
   powerCurrent: CombinedPowerCurrent | null;
@@ -136,6 +138,7 @@ export async function findallNCC(
               select: { id: true, name: true },
             },
             regionId: true,
+            hourListId: true,
           },
         },
         powerOriginal: true,
@@ -144,43 +147,66 @@ export async function findallNCC(
     });
 
     const transformed: ItemResult[] = data.map((item) => {
-      const combinedHourlyCurrent = Array<number>(24).fill(0);
-      const currentTurbines = item.powerCurrent?.currentTurbines as
-        | Array<{ hourly: number[] }>
-        | undefined;
+      const hourListId = item.power?.hourListId;
+      const currentTurbines = (
+        Array.isArray(item.powerCurrent?.currentTurbines)
+          ? item.powerCurrent?.currentTurbines
+          : undefined
+      ) as Array<{ hourly: number[] }> | undefined;
 
+      const originalTurbines = (
+        Array.isArray(item.powerOriginal?.originalTurbines)
+          ? item.powerOriginal?.originalTurbines
+          : undefined
+      ) as Array<{ hourly: number[] }> | undefined;
+
+      const detectedLength =
+        currentTurbines?.[0]?.hourly?.length ||
+        originalTurbines?.[0]?.hourly?.length;
+
+      let slotCount = 24;
+      if (hourListId === 3) {
+        slotCount = 96;
+      } else if (hourListId === 2) {
+        slotCount = 48;
+      } else if (hourListId === 1) {
+        slotCount = 24;
+      } else if (
+        detectedLength === 96 ||
+        detectedLength === 48 ||
+        detectedLength === 24
+      ) {
+        slotCount = detectedLength;
+      }
+
+      const combinedHourlyCurrent = Array<number>(slotCount).fill(0);
       if (currentTurbines) {
         currentTurbines.forEach((turbine) => {
           const hourlyData = turbine.hourly ?? [];
-          for (let i = 0; i < 24; i++) {
+          for (let i = 0; i < slotCount; i++) {
             combinedHourlyCurrent[i] += Number(hourlyData[i] || 0);
           }
         });
 
         // ✅ Format to 2 decimals afterward
-        for (let i = 0; i < 24; i++) {
+        for (let i = 0; i < slotCount; i++) {
           combinedHourlyCurrent[i] = Number(
             combinedHourlyCurrent[i].toFixed(2),
           );
         }
       }
 
-      const combinedHourlyOriginal = Array<number>(24).fill(0);
-
-      const originalTurbines = item.powerOriginal?.originalTurbines as
-        | Array<{ hourly: number[] }>
-        | undefined;
-
+      const combinedHourlyOriginal = Array<number>(slotCount).fill(0);
       if (originalTurbines) {
         originalTurbines.forEach((turbine) => {
           const hourlyData = turbine.hourly ?? [];
-          for (let i = 0; i < 24; i++) {
+          for (let i = 0; i < slotCount; i++) {
             combinedHourlyOriginal[i] += Number(hourlyData[i] || 0);
           }
         });
 
         // ✅ Format to 2 decimals afterward
-        for (let i = 0; i < 24; i++) {
+        for (let i = 0; i < slotCount; i++) {
           combinedHourlyOriginal[i] = Number(
             combinedHourlyOriginal[i].toFixed(2),
           );

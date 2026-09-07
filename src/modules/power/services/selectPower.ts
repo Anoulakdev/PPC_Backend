@@ -11,6 +11,7 @@ export async function selectPower(prisma: PrismaService, companyId?: number) {
       id: true,
       companyId: true,
       name: true,
+      hourListId: true,
     },
     orderBy: {
       company: {

@@ -11,6 +11,7 @@ export async function findOneDayReport(prisma: PrismaService, id: number) {
           id: true,
           name: true,
           fuelId: true,
+          hourListId: true,
           company: {
             select: {
               id: true,

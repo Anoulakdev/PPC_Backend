@@ -13,6 +13,7 @@ export async function findOnePower(prisma: PrismaService, id: number) {
       branch: true,
       region: true,
       owner: true,
+      hourList: true,
     },
   });
   if (!power) throw new NotFoundException('power not found');

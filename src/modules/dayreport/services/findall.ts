@@ -38,6 +38,7 @@ export async function findAllDayReport(
           id: true,
           name: true,
           fuelId: true,
+          hourListId: true,
           company: {
             select: {
               id: true,
