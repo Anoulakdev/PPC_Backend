@@ -50,24 +50,24 @@ export async function totalPowerDashboard(
     };
   };
 
-  // ดึงข้อมูลแต่ละช่วงเวลา
-  const todayData = await getSum({
-    powerDate: { gte: startToday, lte: endToday },
-    decAcknow: true,
-    disAcknow: true,
-  });
-
-  const monthData = await getSum({
-    powerDate: { gte: startMonth, lte: endMonth },
-    decAcknow: true,
-    disAcknow: true,
-  });
-
-  const yearData = await getSum({
-    powerDate: { gte: startYear, lte: endYear },
-    decAcknow: true,
-    disAcknow: true,
-  });
+  // ดึงข้อมูลแต่ละช่วงเวลาพร้อมกันแบบขนาน (Parallel execution)
+  const [todayData, monthData, yearData] = await Promise.all([
+    getSum({
+      powerDate: { gte: startToday, lte: endToday },
+      decAcknow: true,
+      disAcknow: true,
+    }),
+    getSum({
+      powerDate: { gte: startMonth, lte: endMonth },
+      decAcknow: true,
+      disAcknow: true,
+    }),
+    getSum({
+      powerDate: { gte: startYear, lte: endYear },
+      decAcknow: true,
+      disAcknow: true,
+    }),
+  ]);
 
   // คืนผลลัพธ์
   return {

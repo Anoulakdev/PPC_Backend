@@ -30,16 +30,17 @@ export async function removeDayPower(prisma: PrismaService, id: number) {
     });
 
     // 👉 ลบ DayCurrent
-    await tx.dayCurrent.delete({
+    await tx.dayCurrent.deleteMany({
       where: { dayPowerId: id },
     });
 
     // 👉 ลบ DayOriginal
-    await tx.dayOriginal.delete({
+    await tx.dayOriginal.deleteMany({
       where: { dayPowerId: id },
     });
 
-    await tx.dayStart.delete({
+    // 👉 ลบ DayStart
+    await tx.dayStart.deleteMany({
       where: { dayPowerId: id },
     });
 

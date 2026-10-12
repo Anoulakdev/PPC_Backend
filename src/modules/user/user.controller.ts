@@ -54,8 +54,12 @@ export class UserController {
 
   @UseGuards(JwtAuthGuard)
   @Get('admin')
-  findAllAdmin() {
-    return this.userService.findAllAdmin();
+  findAllAdmin(
+    @Query('page') page?: number,
+    @Query('limit') limit?: number,
+    @Query('search') search?: string,
+  ) {
+    return this.userService.findAllAdmin(page, limit, search);
   }
 
   @UseGuards(JwtAuthGuard)

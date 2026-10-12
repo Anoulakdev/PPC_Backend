@@ -31,8 +31,8 @@ export class UserService {
     return findAllSuperAdmin(this.prisma);
   }
 
-  findAllAdmin() {
-    return findAllAdmin(this.prisma);
+  findAllAdmin(page?: number, limit?: number, search?: string) {
+    return findAllAdmin(this.prisma, page, limit, search);
   }
 
   findOne(id: number) {

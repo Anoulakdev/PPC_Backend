@@ -44,18 +44,18 @@ export async function totalPowerDay(prisma: PrismaService, powerId: number) {
     };
   };
 
-  // ดึงข้อมูลแต่ละช่วงเวลา
-  const yesterdayData = await getSum({
-    powerDate: { gte: startYesterday, lte: endYesterday },
-  });
-
-  const todayData = await getSum({
-    powerDate: { gte: startToday, lte: endToday },
-  });
-
-  const monthData = await getSum({
-    powerDate: { gte: startMonth, lte: endMonth },
-  });
+  // ดึงข้อมูลแต่ละช่วงเวลาพร้อมกันแบบขนาน (Parallel execution)
+  const [yesterdayData, todayData, monthData] = await Promise.all([
+    getSum({
+      powerDate: { gte: startYesterday, lte: endYesterday },
+    }),
+    getSum({
+      powerDate: { gte: startToday, lte: endToday },
+    }),
+    getSum({
+      powerDate: { gte: startMonth, lte: endMonth },
+    }),
+  ]);
 
   // คืนผลลัพธ์
   return {

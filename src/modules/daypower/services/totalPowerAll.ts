@@ -59,22 +59,24 @@ export async function totalPowerAll(prisma: PrismaService, user: AuthUser) {
     };
   };
 
-  // ดึงข้อมูลแต่ละช่วง
-  const yesterdayData = await getSum({
-    powerDate: { gte: startYesterday, lte: endYesterday },
-    decAcknow: true,
-    disAcknow: true,
-  });
-  const todayData = await getSum({
-    powerDate: { gte: startToday, lte: endToday },
-    decAcknow: true,
-    disAcknow: true,
-  });
-  const monthData = await getSum({
-    powerDate: { gte: startMonth, lte: endMonth },
-    decAcknow: true,
-    disAcknow: true,
-  });
+  // ดึงข้อมูลแต่ละช่วงเวลาพร้อมกันแบบขนาน (Parallel execution)
+  const [yesterdayData, todayData, monthData] = await Promise.all([
+    getSum({
+      powerDate: { gte: startYesterday, lte: endYesterday },
+      decAcknow: true,
+      disAcknow: true,
+    }),
+    getSum({
+      powerDate: { gte: startToday, lte: endToday },
+      decAcknow: true,
+      disAcknow: true,
+    }),
+    getSum({
+      powerDate: { gte: startMonth, lte: endMonth },
+      decAcknow: true,
+      disAcknow: true,
+    }),
+  ]);
 
   return {
     yesterday: { ...yesterdayData, yesterdayStr },

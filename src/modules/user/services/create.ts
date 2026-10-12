@@ -46,7 +46,9 @@ export async function createUser(
       },
     });
 
-    return newUser;
+    const safeUser = { ...newUser };
+    delete (safeUser as Partial<typeof newUser>).password;
+    return safeUser;
   } catch (error) {
     if (Imgfilename) {
       const filePath = path.resolve(

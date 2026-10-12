@@ -52,6 +52,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException('User not found');
     }
 
+    if (user.isActive !== 'A') {
+      throw new UnauthorizedException('User account is disabled');
+    }
+
     return {
       ...user,
       powers: user.powers.map((p) => p.power.id),

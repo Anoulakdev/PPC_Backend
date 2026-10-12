@@ -4,8 +4,8 @@ export async function selectPower(prisma: PrismaService, companyId?: number) {
   // สร้างเงื่อนไขในการค้นหา
   const where = companyId ? { companyId: Number(companyId) } : undefined;
 
-  // คำสั่งดึงข้อมูล power ทั้งหมด (พร้อมข้อมูลบริษัท) และเรียงตาม id
-  return prisma.power.findMany({
+  // คำสั่งดึงข้อมูล power ทั้งหมด
+  const powers = await prisma.power.findMany({
     where,
     select: {
       id: true,
@@ -13,10 +13,13 @@ export async function selectPower(prisma: PrismaService, companyId?: number) {
       name: true,
       hourListId: true,
     },
-    orderBy: {
-      company: {
-        id: 'asc',
-      },
-    },
   });
+
+  // เรียงตามตัวอักษร (A-Z) แบบ Case-insensitive และ Natural sort
+  return powers.sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, {
+      sensitivity: 'base',
+      numeric: true,
+    }),
+  );
 }

@@ -10,7 +10,10 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   // ✅ เปิด trust proxy (จำเป็นเมื่ออยู่หลัง Reverse Proxy เช่น Nginx / Cloudflare / Gateway)
-  app.getHttpAdapter().getInstance().set('trust proxy', 1);
+  (app.getHttpAdapter().getInstance() as express.Application).set(
+    'trust proxy',
+    1,
+  );
 
   // ✅ 1. Brute Force Protection สำหรับ Login (รองรับผู้ใช้งาน 2,000 คน)
   // - ป้องกันการสุ่มรหัสผ่าน: อนุญาตให้ลองผิดได้ไม่เกิน 30 ครั้ง ใน 1 นาที ต่อ 1 บัญชี (email)
@@ -28,9 +31,9 @@ async function bootstrap() {
         'คุณป้อนรหัสผ่านผิดเกินจำนวนที่กำหนด กรุณารอ 1 นาที แล้วลองใหม่อีกครั้ง',
     },
     keyGenerator: (req: express.Request) => {
-      const email = req.body?.email
-        ? String(req.body.email).trim().toLowerCase()
-        : '';
+      const body = req.body as { email?: unknown } | undefined;
+      const email =
+        typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
       if (email) {
         return `auth_email_${email}`; // นับโควตาแยกตาม email ของแต่ละคน
       }

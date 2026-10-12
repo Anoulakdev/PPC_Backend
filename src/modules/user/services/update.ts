@@ -40,24 +40,30 @@ export async function updateUser(
     updateUserDto.userimg = oldImage;
   }
 
-  const { powerIds = [], ...rest } = updateUserDto;
+  const { powerIds, roleId, companyId, ...rest } = updateUserDto;
 
-  // ✅ อัปเดตข้อมูลในฐานข้อมูล
-  return prisma.user.update({
+  // ✅ อัปเดตข้อมูลในฐานข้อมูล (ป้องกัน NaN และไม่ลบ powers ถ้าไม่ได้ส่ง powerIds มา)
+  const updatedUser = await prisma.user.update({
     where: { id },
     data: {
       ...rest,
-      roleId: Number(rest.roleId),
-      companyId: Number(rest.companyId),
-      powers: {
-        deleteMany: {}, // ลบความสัมพันธ์เก่า
-        create: powerIds.map((powerId) => ({
-          power: { connect: { id: Number(powerId) } },
-        })),
-      },
+      ...(roleId !== undefined && { roleId: Number(roleId) }),
+      ...(companyId !== undefined && { companyId: Number(companyId) }),
+      ...(powerIds !== undefined && {
+        powers: {
+          deleteMany: {}, // ลบความสัมพันธ์เก่าเฉพาะเมื่อมีการระบุ powerIds ใหม่
+          create: powerIds.map((powerId) => ({
+            power: { connect: { id: Number(powerId) } },
+          })),
+        },
+      }),
     },
     include: {
       powers: true,
     },
   });
+
+  const safeUser = { ...updatedUser };
+  delete (safeUser as Partial<typeof updatedUser>).password;
+  return safeUser;
 }
