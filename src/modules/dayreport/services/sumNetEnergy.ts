@@ -32,6 +32,8 @@ export async function sumNetEnergy(
       dayReportCurrents: {
         select: {
           id: true,
+          powerGeneration: true,
+          netEnergyImport: true,
           netEnergyOutput: true,
           createdByUser: {
             select: {
@@ -56,7 +58,29 @@ export async function sumNetEnergy(
     return sum + reportTotal;
   }, 0);
 
+  // ✅ รวม powerGeneration ทั้งหมด
+  const totalPowerGeneration = dayReports.reduce((sum, report) => {
+    const reportTotal = report.dayReportCurrents.reduce(
+      (innerSum, current) => innerSum + Number(current.powerGeneration || 0),
+      0,
+    );
+
+    return sum + reportTotal;
+  }, 0);
+
+  // ✅ รวม netEnergyImport ทั้งหมด
+  const totalNetEnergyImport = dayReports.reduce((sum, report) => {
+    const reportTotal = report.dayReportCurrents.reduce(
+      (innerSum, current) => innerSum + Number(current.netEnergyImport || 0),
+      0,
+    );
+
+    return sum + reportTotal;
+  }, 0);
+
   return {
+    totalPowerGeneration,
+    totalNetEnergyImport,
     totalNetEnergy,
     data: dayReports,
   };
