@@ -16,6 +16,7 @@ import { totalPowerWeek } from './services/totalPowerWeek';
 import { totalPowerAll } from './services/totalPowerAll';
 import { totalCharts } from './services/totalCharts';
 import { totalChartWeek } from './services/totalChartWeek';
+import { fixWeekDates } from './services/fixWeekDates';
 
 @Injectable()
 export class WeekpowerService {
@@ -86,6 +87,10 @@ export class WeekpowerService {
     updateWeekpowerDto: UpdateWeekpowerDto,
   ) {
     return updateRevise(this.prisma, id, user, updateWeekpowerDto);
+  }
+
+  fixWeekDates(sYear?: string, sWeek?: string) {
+    return fixWeekDates(this.prisma, sYear, sWeek);
   }
 
   async remove(id: number) {

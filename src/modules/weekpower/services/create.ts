@@ -26,7 +26,7 @@ export async function createWeekPower(
     const zone = 'Asia/Vientiane';
 
     const monday = moment
-      .tz({ year }, zone)
+      .tz({ year, month: 0, day: 4 }, zone) // 4 ม.ค. อยู่ใน ISO Week 1 ของปีนั้นเสมอ
       .isoWeek(week)
       .startOf('isoWeek')
       .startOf('day'); // 🔧 ตัดเวลาให้เหลือ 00:00:00

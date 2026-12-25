@@ -116,6 +116,12 @@ export class WeekpowerController {
     return this.weekpowerService.findOneWeekRevise(+id);
   }
 
+  @Put('fixweekdates')
+  @Roles(2)
+  fixWeekDates(@Query('sYear') sYear?: string, @Query('sWeek') sWeek?: string) {
+    return this.weekpowerService.fixWeekDates(sYear, sWeek);
+  }
+
   @Put('acknowleged/:id')
   @Roles(4, 6)
   updateAcknowleged(@Param('id') id: string, @Req() req: UserRequest) {
